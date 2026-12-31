@@ -1,0 +1,8 @@
+.active{
+    opacity: 1;
+    z-index: 7;
+}
+
+.thum-active{
+    filter: brightness(2);
+}
