@@ -1,55 +1,97 @@
-let accessKey = "PCjDhv5_3CdCBCnqn6ZhoB3ckAsPmfs_v_u1f28Ljoo"
+let accessKey = "BlL8o-KK2ntDrhph0ui47fL1w-nQmqDAZidwsoq0j10"
 
 let mainBackground = document.getElementById('list')
-let thumbline =document.querySelectorAll('.thumbline .item')
+let thumbline =document.getElementById('item')
 let next = document.querySelector('.next-btn')
 let prev = document.querySelector('.pre-btn')
+console.log(mainBackground);
 
  let activeitem = 0;
  
-
+let slieds = []
   
 
  const getImage = async ()=>{
-                const respons = await fetch (`https://api.unsplash.com/photos/random?count=20&query=nature&client_id=${accessKey}`);
-                const data = await respons.json()
-                 console.log(data);
-                 console.log(mainBackground);
+
+    try{
+           const respons = await fetch (`https://api.unsplash.com/photos/random?count=20&query=nature&client_id=${accessKey}`);
+
+      if(!respons.ok){
+         throw new Error("API problem, Upload static Data");
+         
+      }
+      const data = await respons.json()
+      slieds = data
+    }
+    catch(error){
+       slieds = fallbackData
+    }
+                
+                
+                
+       photo_slide()          
                  
-                 data.map((image)=>{
-                      // console.log(image.alt_description);
-                      // console.log(image.description);
-                      console.log(image.urls.regular);
-                    
-                      
-                      
-                 })
                 
       }
 
-      getImage()
+  
+
+let photo_slide = function(){
+
+     slieds.forEach((image)=>{
+      mainBackground.innerHTML += `
+              <div class="item absolute inset-0 after:content-[''] after:absolute after:inset-0 after:bg-gradient-to-b from-transparent to-black">
+            <img class=" block w-full h-full"  src="${image.urls.regular}" alt="${image.alt_description}">
+            <div class="content absolute top-40 left-24 w-2/3 text-white">
+                <h3 class="translate-y-10 animate-[wiggle_.5s_ease-in-out_forwards] blur-md tracking-[.35em] ">${image.user.first_name}</h3>
+                <h1 class="translate-y-10 animate-[wiggle_.5s_.1s_ease-in-out_forwards] blur-md text-8xl mt-10 mb-10">${image.user.username}</h1>
+                <p  class="translate-y-10 animate-[wiggle_.5s_.2s_ease-in-out_forwards] blur-md text-justify">${image.description}</p>
+            </div>
+        </div>
+         
+      `
+      thumbline.innerHTML += `<div class="item w-40 h-60 shrink-0 cursor-pointer">
+        <img class="w-full h-full object-cover rounded-lg brightness-50  " src="${image.urls.regular}" alt="${image.alt_description}">
+        <div class="text relative text-white bottom-12 text-center w-full">${image.user.first_name}</div>
+     </div>
+      `
+     })
+
+     mainBackground.firstElementChild.classList.add('active')
+     thumbline.firstElementChild.classList.add('thum-active')
+
+      for (let index = 0; index <slieds.length; index++) {
+   thumbline.children[index].addEventListener('click', ()=>{
+     activeitem = index
+     console.log(index);
+     
+     slider()
+   })
+  
+ }
 
 
+}
 
-
+getImage()
 
  prev.addEventListener('click', ()=>{
-      activeitem = activeitem + 1
-      if(activeitem>= itemlenght){
-        activeitem = 0
+      activeitem--
+      if(activeitem == -1 ){
+        activeitem = slieds.length - 1;
       }
       slider()
-      console.log(activeitem);
+      
  })
 
 
  next.addEventListener('click', ()=>{
-  activeitem = activeitem - 1
-  console.log(activeitem);
-  if(activeitem == -1){
-    activeitem = itemlenght -1
+  activeitem++
+  
+  if(activeitem == slieds.length){
+    activeitem = 0
   }
-  console.log(activeitem);
+  
   slider()
   
 })
@@ -60,18 +102,9 @@ function slider(){
 
     bgActive.classList.remove('active');
     thumActive.classList.remove('thum-active')
-    mainBackground[activeitem].classList.add('active')
-    thumbline[activeitem].classList.add('thum-active')
+    mainBackground.children[activeitem].classList.add('active')
+    thumbline.children[activeitem].classList.add('thum-active')
 } 
-
- for (let index = 0; index <thumbline.length; index++) {
-   thumbline[index].addEventListener('click', ()=>{
-     activeitem = index
-     console.log(index);
-     slider()
-   })
-  
- }
 
 
 
