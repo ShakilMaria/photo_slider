@@ -24,6 +24,7 @@ let slieds = []
       slieds = data
     }
     catch(error){
+      alert(error)
        slieds = fallbackData
     }
                 
